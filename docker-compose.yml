@@ -1,0 +1,42 @@
+
+services:
+  postgres:
+    image: postgres:19
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: document_db
+    ports:
+      - "55432:5432"
+    volumes:
+      - postgres19_data:/var/lib/postgresql
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant
+    container_name: qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    restart: unless-stopped
+
+  redis:
+    image: redis:latest
+    container_name: redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_storage:/data
+    restart: unless-stopped
+
+volumes:
+  postgres19_data:
+    external: true
+  qdrant_storage:
+    external: true
+  redis_storage:
+    external: true
