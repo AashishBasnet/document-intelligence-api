@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 import pymupdf
 
@@ -23,14 +23,10 @@ class ExtractionService:
         elif extension == ".txt":
             text = self._extract_txt(path)
         else:
-            raise DocumentExtractionError(
-                f"Unsupported file format: {extension}"
-            )
+            raise DocumentExtractionError(f"Unsupported file format: {extension}")
 
         if not text.strip():
-            raise DocumentExtractionError(
-                "The document contains no extractable text."
-            )
+            raise DocumentExtractionError("The document contains no extractable text.")
 
         return text.strip()
 
@@ -43,10 +39,7 @@ class ExtractionService:
                         "Password-protected PDFs are not supported."
                     )
 
-                pages = [
-                    page.get_text("text")
-                    for page in document
-                ]
+                pages = [page.get_text("text") for page in document]
 
                 return "\n\n".join(pages)
 
@@ -60,6 +53,4 @@ class ExtractionService:
         try:
             return path.read_text(encoding="utf-8-sig")
         except UnicodeDecodeError as exc:
-            raise DocumentExtractionError(
-                "TXT file must use UTF-8 encoding."
-            ) from exc
+            raise DocumentExtractionError("TXT file must use UTF-8 encoding.") from exc

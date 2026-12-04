@@ -1,4 +1,4 @@
-﻿import uuid
+import uuid
 from datetime import datetime
 
 from sqlalchemy import (
@@ -108,4 +108,3 @@ class Document(Base):
         onupdate=func.now(),
         nullable=False,
     )
-

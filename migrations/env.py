@@ -2,7 +2,7 @@ from logging.config import fileConfig
 
 from alembic import context
 
-from document_intelligence import models
+from document_intelligence import models  # noqa: F401
 from document_intelligence.core.config import settings
 from document_intelligence.db.base import Base
 from document_intelligence.db.session import engine

@@ -1,7 +1,6 @@
-﻿from typing import Literal
+from typing import Literal
 
 import tiktoken
-
 
 ChunkingStrategy = Literal["fixed_size", "recursive"]
 
@@ -92,10 +91,7 @@ class ChunkingService:
 
         parts = text.split(separator)
 
-        fragments = [
-            part + separator
-            for part in parts[:-1]
-        ]
+        fragments = [part + separator for part in parts[:-1]]
         fragments.append(parts[-1])
 
         result: list[str] = []

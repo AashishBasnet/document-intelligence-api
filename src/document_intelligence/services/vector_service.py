@@ -1,4 +1,4 @@
-﻿from typing import Any
+from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
 from qdrant_client import models
@@ -53,9 +53,7 @@ class VectorService:
         for index, (chunk, embedding) in enumerate(
             zip(chunks, embeddings, strict=True)
         ):
-            point_id = str(
-                uuid5(NAMESPACE_URL, f"{document_id}:{index}")
-            )
+            point_id = str(uuid5(NAMESPACE_URL, f"{document_id}:{index}"))
 
             points.append(
                 models.PointStruct(

@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi import UploadFile
@@ -55,9 +55,7 @@ class IngestionService:
         chunking_strategy: ChunkingStrategy,
         db: Session,
     ) -> Document:
-        original_filename = Path(
-            file.filename or "uploaded_file"
-        ).name[:255]
+        original_filename = Path(file.filename or "uploaded_file").name[:255]
 
         extension = Path(original_filename).suffix.lower()
 

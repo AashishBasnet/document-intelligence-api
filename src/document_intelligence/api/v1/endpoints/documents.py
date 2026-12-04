@@ -1,4 +1,4 @@
-﻿from typing import Annotated, Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
@@ -8,22 +8,50 @@ from document_intelligence.dependencies.services import get_ingestion_service
 from document_intelligence.schemas.document import DocumentUploadResponse
 from document_intelligence.services.ingestion_service import IngestionService
 
-router = APIRouter(prefix="/documents", tags=["Documents"])
+router = APIRouter(
+    prefix="/documents",
+    tags=["Document Ingestion"],
+)
 
 
 @router.post(
     "/upload",
+    summary="Upload and ingest a document",
+    description="""
+    Upload a PDF or TXT document for processing.
+
+    The ingestion pipeline:
+    1. Validates and saves the uploaded file.
+    2. Extracts its text.
+    3. Splits the text using the selected chunking strategy.
+    4. Generates embeddings.
+    5. Stores vectors in Qdrant.
+    6. Saves document metadata in PostgreSQL.
+    """,
     status_code=status.HTTP_201_CREATED,
     response_model=DocumentUploadResponse,
+    responses={
+        422: {"description": "Unsupported file type or invalid document."},
+        500: {"description": "Document ingestion failed."},
+    },
 )
 async def upload_document(
-    file: Annotated[UploadFile, File()],
+    file: Annotated[
+        UploadFile,
+        File(description="PDF or TXT document to upload."),
+    ],
+    db: Annotated[Session, Depends(get_db)],
+    ingestion_service: Annotated[IngestionService, Depends(get_ingestion_service)],
     chunking_strategy: Annotated[
         Literal["fixed_size", "recursive"],
-        Form(),
+        Form(
+            description=(
+                "Text chunking strategy: fixed_size uses token-based "
+                "chunks with overlap; recursive splits text using "
+                "paragraphs, sentences, and smaller separators."
+            )
+        ),
     ] = "fixed_size",
-    db: Session = Depends(get_db),
-    ingestion_service: IngestionService = Depends(get_ingestion_service),
 ) -> DocumentUploadResponse:
     try:
         document = await ingestion_service.ingest(

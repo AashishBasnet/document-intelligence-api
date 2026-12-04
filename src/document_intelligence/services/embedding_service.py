@@ -1,8 +1,10 @@
-﻿from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer
 
 
 class EmbeddingService:
-    def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2") -> None:
+    def __init__(
+        self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
+    ) -> None:
         try:
             self.model = SentenceTransformer(model_name)
         except Exception as exc:
@@ -10,7 +12,7 @@ class EmbeddingService:
                 f"Failed to load embedding model '{model_name}'. "
                 "Check that the model name is valid and its files are accessible."
             ) from exc
-            
+
     def generate_embedding(self, text: str) -> list[float]:
         if not text.strip():
             raise ValueError("Cannot generate an embedding for empty text.")
